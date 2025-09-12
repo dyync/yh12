@@ -133,7 +133,7 @@ def start_redis(req_redis_port: int):
 
 def load_training_data() -> List[Dict[str, str]]:
     """Load training data from JSONL file"""
-    training_data_path = config.get('dataset', {}).get('training_data_path', './training_data.jsonl')
+    training_data_path = config.get('dataset', {}).get('train', './training_data.jsonl')
     training_data = []
     
     if os.path.exists(training_data_path):

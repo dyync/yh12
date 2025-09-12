@@ -215,11 +215,10 @@ services:
       - REDIS_PORT=6379
       - NVIDIA_VISIBLE_DEVICES=all
     volumes:
-      - ./plot_trainer:/usr/src/app
+      - ./train:/usr/src/app
       - ./utils:/usr/src/app/utils    
       - ../logs:/usr/src/app/logs
       - /models:/models
-      - ./training_data:/usr/src/app/training_data
     runtime: nvidia
     depends_on:
       - redis
