@@ -99,10 +99,19 @@ def start_redis(req_redis_port):
         raise
 
 app = FastAPI()
-app.mount("/image", StaticFiles(directory="/usr/src/app/image"), name="image")
+# app.mount("/image", StaticFiles(directory="/usr/src/app/image"), name="image")
 @app.get("/")
 async def root():
     return 'Hello from image generation server!'
+
+@app.get("/image/{image_name}")
+async def get_image(image_name: str):
+    image_path = f"./{image_name}"
+    if not os.path.exists(image_path):
+        raise HTTPException(status_code=404, detail="Image not found")
+    if not image_name.lower().endswith('.png'):
+        raise HTTPException(status_code=400, detail="Only PNG files are supported")
+    return FileResponse(image_path, media_type="image/png")
 
 @app.post("/generate")
 async def generate(request: Request):

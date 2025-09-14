@@ -44,6 +44,7 @@ async def update_timer():
 BACKEND_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
 IMAGE_URL = f'http://container_image:{os.getenv("IMAGE_PORT")}/generate'
 
+
 IMAGE_DEFAULT = f'./image/dragon.png'
 VIDEO_DEFAULT = f'./video/napoli.mp4'
 REQUEST_TIMEOUT = 300
@@ -2343,7 +2344,7 @@ def create_app():
                         
             with gr.TabItem("Image", id=2):
                 with gr.Row(visible=True) as row_image_out:
-                    image_output = gr.Image(value="./image/dragon.png", label="Dragon")
+                    image_output = gr.Image(value=f'http://container_image:1374/image/dragon.png', label="Dragon")
                 with gr.Row(visible=True) as row_image_prompt:
                     image_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Prompt", show_label=True, visible=True, lines=2)
                 with gr.Row() as row_image_generate:
