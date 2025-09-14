@@ -99,6 +99,7 @@ def start_redis(req_redis_port):
         raise
 
 app = FastAPI()
+app.mount("/image", StaticFiles(directory="/usr/src/app/image"), name="image")
 @app.get("/")
 async def root():
     return 'Hello from image generation server!'

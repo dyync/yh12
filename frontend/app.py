@@ -44,7 +44,7 @@ async def update_timer():
 BACKEND_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
 IMAGE_URL = f'http://container_image:{os.getenv("IMAGE_PORT")}/generate'
 
-IMAGE_DEFAULT = f'/shared/dragon.png'
+IMAGE_DEFAULT = f'/image/dragon.png'
 VIDEO_DEFAULT = f'/video/napoli.mp4'
 REQUEST_TIMEOUT = 300
 
@@ -3121,9 +3121,8 @@ if __name__ == "__main__":
             allow_headers=["*"],
         )
         
-        # Mount static files directory
-        fastapi_app.mount("/shared", StaticFiles(directory="/usr/src/app/shared"), name="shared")
-        
+        fastapi_app.mount("/image", StaticFiles(directory="/usr/src/app/image"), name="image")
+
         # Create Gradio app using your existing function
         gradio_app = create_app()
         
