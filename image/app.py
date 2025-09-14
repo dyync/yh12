@@ -3,7 +3,6 @@ import redis.asyncio as redis
 import time
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, FileResponse
-from fastapi.staticfiles import StaticFiles
 
 
 from datetime import datetime
@@ -100,8 +99,6 @@ def start_redis(req_redis_port):
         raise
 
 app = FastAPI()
-app.mount("/image", StaticFiles(directory="/usr/src/app/image"), name="image")
-
 @app.get("/")
 async def root():
     return 'Hello from image generation server!'
