@@ -1,5 +1,13 @@
-from dataclasses import dataclass, fields
+
+
 import gradio as gr
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+
+from dataclasses import dataclass, fields
 import threading
 import time
 import os
@@ -3095,30 +3103,57 @@ def create_app():
 
     return app
 
-# Launch the app
+
 if __name__ == "__main__":
     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START GRADIO ...')
     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ STARTT WAITING FOR DOCKER ...')
+    
     if wait_for_backend():
-                
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START DOCKER OK!')
 
-        app = create_app()
+        fastapi_app = FastAPI()
+        
+        # Add CORS middleware
+        fastapi_app.add_middleware(
+            CORSMiddleware,
+            allow_origins=["*"],
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+        
+        # Mount static files directory
+        fastapi_app.mount("/image", StaticFiles(directory="/usr/src/app/image"), name="image")
+        
+        # Create Gradio app using your existing function
+        gradio_app = create_app()
+        
+        # Mount Gradio app to FastAPI
+        fastapi_app = gr.mount_gradio_app(fastapi_app, gradio_app, path="/")
 
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START VLLM XOO ...')
-        vllm_start_response = requests.post(BACKEND_URL, json={
-            "method":"load",
-            "vllmcontainer":"container_vllm_xoo",
-            "image":"xoo4foo/zzvllm52:latest",
-            "port":1370,
-            "model":"Qwen/Qwen2.5-1.5B-Instruct",
-            "tensor_parallel_size":2,
-            "gpu_memory_utilization":0.87,
-            "max_model_len":4096
-        }, timeout=60)
+        try:
+            vllm_start_response = requests.post(BACKEND_URL, json={
+                "method": "load",
+                "vllmcontainer": "container_vllm_xoo",
+                "image": "xoo4foo/zzvllm52:latest",
+                "port": 1370,
+                "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                "tensor_parallel_size": 2,
+                "gpu_memory_utilization": 0.87,
+                "max_model_len": 4096
+            }, timeout=60)
 
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ...')
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response.status_code} {vllm_start_response.text} ...')
+            
+        except requests.exceptions.RequestException as e:
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START ERROR: {e} ...')
 
-        app.launch(server_name=f'{os.getenv("FRONTEND_IP")}', server_port=int(os.getenv("FRONTEND_PORT")))
+        # Launch the app
+        import uvicorn
+        uvicorn.run(
+            fastapi_app, 
+            host=os.getenv("FRONTEND_IP", "0.0.0.0"), 
+            port=int(os.getenv("FRONTEND_PORT", 7860))
+        )
     else:
         print(f'Failed to start application due to backend container not being online.')
