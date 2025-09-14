@@ -2343,7 +2343,7 @@ def create_app():
                         
             with gr.TabItem("Image", id=2):
                 with gr.Row(visible=True) as row_image_out:
-                    image_output = gr.Image(value=f'{IMAGE_DEFAULT}', label="Image", show_label=False)
+                    image_output = gr.Image(value="./image/dragon.png", label="Dragon")
                 with gr.Row(visible=True) as row_image_prompt:
                     image_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Prompt", show_label=True, visible=True, lines=2)
                 with gr.Row() as row_image_generate:
