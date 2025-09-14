@@ -44,8 +44,8 @@ async def update_timer():
 BACKEND_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
 IMAGE_URL = f'http://container_image:{os.getenv("IMAGE_PORT")}/generate'
 
-IMAGE_DEFAULT = f'/usr/src/app/image/dragon.png'
-VIDEO_DEFAULT = f'/usr/src/app/video/napoli.mp4'
+IMAGE_DEFAULT = f'/image/dragon.png'
+VIDEO_DEFAULT = f'/video/napoli.mp4'
 REQUEST_TIMEOUT = 300
 
 def wait_for_backend():
@@ -2342,7 +2342,7 @@ def create_app():
                             audio_transcribe_btn = gr.Button("Audio Transcribe")
                         
             with gr.TabItem("Image", id=2):
-                with gr.Row(visible=False) as row_image_out:
+                with gr.Row(visible=True) as row_image_out:
                     image_output = gr.Image(value=f'{IMAGE_DEFAULT}', label="Image", show_label=False)
                 with gr.Row(visible=True) as row_image_prompt:
                     image_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Prompt", show_label=True, visible=True, lines=2)

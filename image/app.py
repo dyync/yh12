@@ -3,6 +3,9 @@ import redis.asyncio as redis
 import time
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+
+
 from datetime import datetime
 import os
 from diffusers import StableDiffusionPipeline
@@ -54,7 +57,7 @@ def generate_image(model_id, prompt, device, torch_dtype, output_path):
         processing_time = time.time() - start_time
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] finished generating image! Saved to {output_path} in {processing_time:.2f}s')
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] changing output_path {output_path}')
-        output_path = f'/usr/src/app/image/{output_path}'
+        output_path = f'/image/{output_path}'
         # output_path = f'/image/{output_path}'
         # output_path = f'{output_path}'
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] output_path changed! ->  {output_path}')
@@ -97,19 +100,11 @@ def start_redis(req_redis_port):
         raise
 
 app = FastAPI()
+app.mount("/image", StaticFiles(directory="/usr/src/app/image"), name="image")
 
 @app.get("/")
 async def root():
     return 'Hello from image generation server!'
-
-@app.get("/images/{image_name}")
-async def get_image(image_name: str):
-    image_path = f"./{image_name}"
-    if not os.path.exists(image_path):
-        raise HTTPException(status_code=404, detail="Image not found")
-    if not image_name.lower().endswith('.png'):
-        raise HTTPException(status_code=400, detail="Only PNG files are supported")
-    return FileResponse(image_path, media_type="image/png")
 
 @app.post("/generate")
 async def generate(request: Request):
